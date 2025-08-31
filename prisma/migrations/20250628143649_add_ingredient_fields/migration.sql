@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Ingredient" ADD COLUMN     "category" TEXT,
+ADD COLUMN     "minimumStock" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "price" DOUBLE PRECISION NOT NULL DEFAULT 0;

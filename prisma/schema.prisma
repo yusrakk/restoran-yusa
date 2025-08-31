@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  KEPALA_TOKO
+  WAITER
+  KASIR
+  KOKI
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique
+  password   String
+  role       Role
+  createdAt  DateTime  @default(now())
+  orders     Order[]   @relation("WaiterOrders")
+  payments   Payment[] @relation("CashierPayments")
+}
+
+model Menu {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  createdAt   DateTime     @default(now())
+  orderItems  OrderItem[]
+  recipe      Recipe?
+}
+
+model Ingredient {
+  id        Int     @id @default(autoincrement())
+  name      String
+  stock     Float
+  unit      String // misalnya: gram, liter, kg
+  category  String? // misalnya: Protein, Karbohidrat, Sayuran, dll
+  minimumStock Float @default(0)
+  price     Float @default(0)
+  createdAt DateTime @default(now())
+  recipeIngredients RecipeIngredient[]
+}
+
+model Recipe {
+  id          Int                @id @default(autoincrement())
+  menu        Menu               @relation(fields: [menuId], references: [id])
+  menuId      Int                @unique
+  createdAt   DateTime           @default(now())
+  recipeIngredients RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  id           Int        @id @default(autoincrement())
+  recipe       Recipe     @relation(fields: [recipeId], references: [id])
+  recipeId     Int
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId Int
+  quantity     Float
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  waiter       User        @relation("WaiterOrders", fields: [waiterId], references: [id])
+  waiterId     Int
+  tableNumber  Int
+  customerName String?     // Nama pelanggan untuk pesanan online
+  status       OrderStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+  orderItems   OrderItem[]
+  payment      Payment?
+}
+
+model OrderItem {
+  id        Int          @id @default(autoincrement())
+  order     Order        @relation(fields: [orderId], references: [id])
+  orderId   Int
+  menu      Menu         @relation(fields: [menuId], references: [id])
+  menuId    Int
+  quantity  Int
+  status    ItemStatus   @default(WAITING)
+}
+
+model Payment {
+  id         Int       @id @default(autoincrement())
+  order      Order     @relation(fields: [orderId], references: [id])
+  orderId    Int       @unique
+  cashier    User      @relation("CashierPayments", fields: [cashierId], references: [id])
+  cashierId  Int
+  totalPrice Float
+  paidAt     DateTime  @default(now())
+}
+
+model Report {
+  id        Int       @id @default(autoincrement())
+  type      String    // contoh: menu, bahan, resep, transaksi, keuangan, karyawan
+  content   String    // bisa format JSON / teks panjang
+  createdAt DateTime  @default(now())
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  DONE
+  CANCELLED
+}
+
+enum ItemStatus {
+  WAITING
+  COOKING
+  DONE
+}
