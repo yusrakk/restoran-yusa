@@ -1,8 +1,8 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from 'next/navigation'
 
-export default function CustomerOrderPage() {
+function CustomerOrderContent() {
   const searchParams = useSearchParams()
   const tableNumber = searchParams.get('table') || '1'
   
@@ -474,5 +474,19 @@ export default function CustomerOrderPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function CustomerOrderPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-xl font-semibold text-gray-600">Loading...</div>
+        </div>
+      </div>
+    }>
+      <CustomerOrderContent />
+    </Suspense>
   )
 }

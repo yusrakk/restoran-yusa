@@ -2,10 +2,11 @@ import { prisma } from '../../../../../lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/menu/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: idParam } = await params;
     const menu = await prisma.menu.findUnique({
-      where: { id: parseInt(params.id) }
+      where: { id: parseInt(idParam) }
     });
     
     if (!menu) {
@@ -19,8 +20,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // PUT /api/menu/[id]
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: idParam } = await params;
     const body = await req.json();
     const { name, description, price } = body;
     
@@ -29,7 +31,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     }
     
     const updated = await prisma.menu.update({
-      where: { id: parseInt(params.id) },
+      where: { id: parseInt(idParam) },
       data: {
         name,
         description,
@@ -44,10 +46,11 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 // DELETE /api/menu/[id]
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id: idParam } = await params;
     await prisma.menu.delete({
-      where: { id: parseInt(params.id) }
+      where: { id: parseInt(idParam) }
     });
     
     return NextResponse.json({ message: 'Menu deleted successfully' });
